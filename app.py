@@ -6,6 +6,7 @@ from routes.front import front_bp
 from routes.admin import admin_bp
 from werkzeug.security import generate_password_hash
 from models import User
+import os
 
 def create_default_admin():
     admin_email = "admin@gmail.com"
@@ -32,8 +33,9 @@ def create_app():
     jwt.init_app(app)
 
     with app.app_context():
-        db.create_all()
-        create_default_admin()
+        if os.getenv("AUTO_DB_CREATE", "false").lower() == "true":
+            db.create_all()
+            create_default_admin()
 
 
     @jwt.token_in_blocklist_loader
